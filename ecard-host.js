@@ -309,7 +309,7 @@
       ]),
       el("p", {
         class: "hint",
-        text: "Buka kartu → Sign the card → tulis ucapan untuk orang ini. Lalu ganti nama untuk penanda tangan berikutnya.",
+        text: "Buka kartu → Tanda tangani kartu → tulis ucapan untuk orang ini. Lalu ganti nama untuk penanda tangan berikutnya.",
       })
     );
     var ids = Object.keys(data.signers);

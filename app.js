@@ -45330,10 +45330,10 @@ vec3 pBump(vec3 surf_pos, vec3 surf_norm, vec2 dHdxy, float fd){
         lo: 0.12,
       }),
       (i.fillStyle = "#b3202f"),
-      (i.font = `34px ${Pi.fat}`),
+      (i.font = `19px ${Pi.fat}`),
       (i.textAlign = "center"),
       (i.textBaseline = "middle"),
-      i.fillText("10", 0, 1),
+      i.fillText("2027", 0, 1),
       i.restore());
   }
   var mt,
@@ -45471,6 +45471,193 @@ vec3 pBump(vec3 surf_pos, vec3 surf_norm, vec2 dHdxy, float fd){
         drip: ba,
       };
     });
+
+  // ===== [Tahun Baru] gambar tambahan =====
+  // Ledakan kembang api: garis-garis memancar + titik di ujung.
+  function nyBurst(A, x, y, r, colors, seed = 1, rays = 18) {
+    let rnd = (k) => {
+      let v = Math.sin(seed * 91.7 + k * 12.9898) * 43758.5453;
+      return v - Math.floor(v);
+    };
+    A.save();
+    A.translate(x, y);
+    A.lineCap = "round";
+    for (let k = 0; k < rays; k++) {
+      let a = (k / rays) * Math.PI * 2 + rnd(k) * 0.2,
+        L = r * (0.72 + rnd(k + 50) * 0.28),
+        c = colors[k % colors.length];
+      A.strokeStyle = c;
+      A.fillStyle = c;
+      A.lineWidth = Math.max(1.5, r * 0.035);
+      A.beginPath();
+      A.moveTo(Math.cos(a) * r * 0.18, Math.sin(a) * r * 0.18);
+      A.lineTo(Math.cos(a) * L * 0.86, Math.sin(a) * L * 0.86);
+      A.stroke();
+      A.beginPath();
+      A.arc(Math.cos(a) * L, Math.sin(a) * L, Math.max(2, r * 0.05), 0, Math.PI * 2);
+      A.fill();
+      if (k % 2) {
+        A.beginPath();
+        A.arc(Math.cos(a) * L * 0.55, Math.sin(a) * L * 0.55, Math.max(1.2, r * 0.025), 0, Math.PI * 2);
+        A.fill();
+      }
+    }
+    A.fillStyle = colors[0];
+    A.beginPath();
+    A.arc(0, 0, Math.max(2, r * 0.07), 0, Math.PI * 2);
+    A.fill();
+    A.restore();
+  }
+  // Percikan kembang api kecil (untuk ujung sparkler), digambar hitam = bentuk saja.
+  function nySpark(A, cx, cy, r) {
+    A.save();
+    A.translate(cx, cy);
+    A.fillStyle = A.strokeStyle = "#000";
+    A.lineCap = "round";
+    A.lineWidth = r * 0.12;
+    for (let k = 0; k < 12; k++) {
+      let a = (k / 12) * Math.PI * 2,
+        L = r * (k % 2 ? 0.62 : 1);
+      A.beginPath();
+      A.moveTo(0, 0);
+      A.lineTo(Math.cos(a) * L, Math.sin(a) * L);
+      A.stroke();
+    }
+    A.beginPath();
+    A.arc(0, 0, r * 0.3, 0, Math.PI * 2);
+    A.fill();
+    A.restore();
+  }
+  // Muka jam besar menuju tengah malam.
+  function nyClock(A, W, H, foil) {
+    let cx = W / 2,
+      cy = H / 2,
+      R = Math.min(W, H) / 2 - 3,
+      circ = (r) => (A.beginPath(), A.arc(cx, cy, r, 0, Math.PI * 2));
+    if (foil) {
+      A.lineWidth = R * 0.11;
+      circ(R * 0.92);
+      A.stroke();
+      A.lineWidth = R * 0.025;
+      circ(R * 0.78);
+      A.stroke();
+      circ(R * 0.06);
+      A.fill();
+      return;
+    }
+    let g = A.createRadialGradient(cx - R * 0.3, cy - R * 0.3, R * 0.1, cx, cy, R);
+    g.addColorStop(0, "#fff1b8");
+    g.addColorStop(0.6, "#d9a441");
+    g.addColorStop(1, "#7a4c16");
+    A.fillStyle = g;
+    circ(R);
+    A.fill();
+    let f = A.createRadialGradient(cx, cy - R * 0.25, R * 0.1, cx, cy, R * 0.85);
+    f.addColorStop(0, "#fffbf1");
+    f.addColorStop(1, "#efdcb4");
+    A.fillStyle = f;
+    circ(R * 0.84);
+    A.fill();
+    A.save();
+    A.translate(cx, cy);
+    for (let k = 0; k < 60; k++) {
+      let big = k % 5 == 0;
+      A.save();
+      A.rotate((k * Math.PI) / 30);
+      A.fillStyle = big ? "#1b2550" : "#5a5f86";
+      A.fillRect(big ? -R * 0.018 : -R * 0.007, -R * 0.8, big ? R * 0.036 : R * 0.014, big ? R * 0.1 : R * 0.045);
+      A.restore();
+    }
+    A.fillStyle = "#1b2550";
+    A.font = `${Math.round(R * 0.17)}px ${Pi.deco}`;
+    A.textAlign = "center";
+    A.textBaseline = "middle";
+    ["XII", "I", "II", "III", "IIII", "V", "VI", "VII", "VIII", "IX", "X", "XI"].forEach((s, k) => {
+      let a = (k * Math.PI) / 6;
+      A.fillText(s, Math.sin(a) * R * 0.58, -Math.cos(a) * R * 0.58 + 1);
+    });
+    A.fillStyle = "#b3202f";
+    A.font = `italic 500 ${Math.round(R * 0.09)}px ${Pi.serif}`;
+    A.fillText("menuju tengah malam", 0, R * 0.3);
+    // jarum jam 11:58
+    let hand = (ang, len, w, col) => {
+      A.save();
+      A.rotate(ang);
+      A.fillStyle = col;
+      A.beginPath();
+      A.moveTo(-w, R * 0.12);
+      A.lineTo(-w * 0.6, -len);
+      A.lineTo(0, -len - w * 2.2);
+      A.lineTo(w * 0.6, -len);
+      A.lineTo(w, R * 0.12);
+      A.closePath();
+      A.fill();
+      A.restore();
+    };
+    hand(-0.02, R * 0.42, R * 0.045, "#1b2550");
+    hand(-0.21, R * 0.66, R * 0.03, "#1b2550");
+    hand(0, R * 0.72, R * 0.008, "#b3202f");
+    A.fillStyle = "#d9a441";
+    A.beginPath();
+    A.arc(0, 0, R * 0.06, 0, Math.PI * 2);
+    A.fill();
+    A.restore();
+  }
+  // Tabung kembang api (Roman candle) bergaris, sumbu di atas.
+  function nyCandleTube(A, W, H, foil) {
+    let x = W * 0.3,
+      w = W * 0.4,
+      top = H * 0.16,
+      bot = H * 0.9;
+    if (foil) {
+      A.fillRect(x - 6, bot - 10, w + 12, 14);
+      A.fillRect(x - 4, top - 2, w + 8, 10);
+      return;
+    }
+    // alas emas
+    A.fillStyle = "#d9b25a";
+    A.beginPath();
+    A.ellipse(W / 2, H * 0.965, W * 0.3, H * 0.03, 0, 0, Math.PI * 2);
+    A.fill();
+    A.fillRect(x - 6, bot - 10, w + 12, H * 0.07);
+    // tabung
+    let g = A.createLinearGradient(x, 0, x + w, 0);
+    g.addColorStop(0, "#7d1424");
+    g.addColorStop(0.45, "#e0475a");
+    g.addColorStop(1, "#7d1424");
+    A.fillStyle = g;
+    A.fillRect(x, top, w, bot - top);
+    A.save();
+    A.beginPath();
+    A.rect(x, top, w, bot - top);
+    A.clip();
+    A.strokeStyle = "#f6ead0";
+    A.lineWidth = w * 0.13;
+    for (let k = -3; k < 14; k++) {
+      A.beginPath();
+      A.moveTo(x - 10, top + k * w * 0.55);
+      A.lineTo(x + w + 10, top + k * w * 0.55 - w * 0.6);
+      A.stroke();
+    }
+    A.fillStyle = "#1b2550";
+    A.fillRect(x, top + (bot - top) * 0.42, w, (bot - top) * 0.2);
+    A.fillStyle = "#f3d27c";
+    A.font = `${Math.round(w * 0.36)}px ${Pi.fat}`;
+    A.textAlign = "center";
+    A.textBaseline = "middle";
+    A.fillText("2027", W / 2, top + (bot - top) * 0.52 + 1);
+    A.restore();
+    // tutup + sumbu
+    A.fillStyle = "#f3d27c";
+    A.fillRect(x - 4, top - 2, w + 8, 10);
+    A.strokeStyle = "#3a2a1a";
+    A.lineWidth = 3;
+    A.beginPath();
+    A.moveTo(W / 2, top - 2);
+    A.quadraticCurveTo(W / 2 + 10, top - 14, W / 2, top - H * 0.06);
+    A.stroke();
+  }
+  // ===== akhir gambar tambahan =====
   function A1(i, e) {
     let t = { flames: [], bulbs: [], stars: [], cups: [] },
       n = di(14266970, 0.35),
@@ -45560,9 +45747,17 @@ vec3 pBump(vec3 surf_pos, vec3 surf_norm, vec2 dHdxy, float fd){
             1.6,
             4,
           );
+          // [Tahun Baru] kembang api di langit panggung
+          nyBurst(A, 215, 300, 120, ["#f3d27c", "#ffffff", "#f6b26b"], 1, 22);
+          nyBurst(A, 790, 280, 135, ["#9fd6c2", "#ffffff", "#7fb8ff"], 2, 24);
+          nyBurst(A, 120, 520, 70, ["#f2a3b3", "#ffffff"], 3, 16);
+          nyBurst(A, 885, 520, 80, ["#f3d27c", "#e0475a"], 4, 16);
+          nyBurst(A, 500, 120, 60, ["#ffffff", "#f3d27c"], 5, 14);
         },
         foil(A) {
-          (or(A, 40, 30, 920, 420, 70, 23),
+          (nyBurst(A, 215, 300, 120, ["#000"], 1, 22),
+          nyBurst(A, 790, 280, 135, ["#000"], 2, 24),
+          or(A, 40, 30, 920, 420, 70, 23),
             (A.lineWidth = 3),
             at.rr(A, 20, 20, 960, 660, 14),
             A.stroke(),
@@ -46565,103 +46760,84 @@ vec3 pBump(vec3 surf_pos, vec3 surf_norm, vec2 dHdxy, float fd){
       });
       return (z.position.set(0, q + W + 0.012, Q + 0.075), Z.add(z), Fe);
     };
-    (_e(
-      3.1,
-      1.08,
-      0.58,
-      0.04,
-      ["#f2a3b3", "#c56a83", "#fcd3da"],
-      (A, W, q) => {
-        ((A.strokeStyle = "rgba(255,255,255,.8)"), (A.lineWidth = 3.4));
-        for (let Q = 0; Q < 6; Q++) {
-          let Re = (Q * W) / 6,
-            ae = Re + W / 6;
-          (A.beginPath(),
-            A.moveTo(Re, 44),
-            A.bezierCurveTo(Re + 10, 78, ae - 10, 78, ae, 44),
-            A.stroke());
-        }
-        A.fillStyle = "#cf3a44";
-        for (let Q = 0; Q <= 6; Q++) (at.ell(A, (Q * W) / 6, 46, 5), A.fill());
-      },
-      4,
-      "#fff8ea",
-    ),
-      _e(
-        2.3,
-        0.96,
-        1.66,
-        0.13,
-        ["#9fd6c2", "#5fa790", "#d6f2e7"],
-        (A, W, q) => {
-          A.fillStyle = "rgba(31,122,116,.4)";
-          for (let Q = 0; Q < 12; Q++) A.fillRect(8 + Q * 19.4, 30, 7, q);
+    // [Tahun Baru] jam tengah malam, plakat 2027 dan kembang api tangan
+    {
+      let clock = se({
+        w: 2.7,
+        h: 2.7,
+        res: 2,
+        thick: 0.07,
+        edge: "gilt",
+        draw: (A, W, H) => nyClock(A, W, H, !1),
+        foil: (A, W, H) => nyClock(A, W, H, !0),
+      });
+      (clock.position.set(0, 0.78, 0.06), Z.add(clock));
+      let plaque = se({
+        w: 2.6,
+        h: 0.74,
+        res: 2.4,
+        thick: 0.05,
+        edge: "gilt",
+        draw(A, W, H) {
+          (at.rr(A, 0, 0, W, H, 14),
+            (A.fillStyle = at.lg(A, 0, 0, 0, H, ["#26306a", "#0d1130"])),
+            A.fill(),
+            (A.fillStyle = "#f3d27c"),
+            (A.font = `${Math.round(H * 0.66)}px ${Pi.fat}`),
+            (A.textAlign = "center"),
+            (A.textBaseline = "middle"),
+            A.fillText("2027", W / 2, H / 2 + 3));
+          A.fillStyle = "#f6ead0";
+          for (let s of [-1, 1]) (at.star(A, W / 2 + s * W * 0.38, H / 2, H * 0.14), A.fill());
         },
-        6,
-        "#f6ead0",
-      ),
-      _e(
-        1.5,
-        0.84,
-        2.62,
-        0.22,
-        ["#fbf0d9", "#d6bf94", "#ffffff"],
-        (A, W, q) => {
-          A.fillStyle = "#cf3a44";
-          for (let Q = 0; Q < 5; Q++)
-            (at.star(A, 22 + Q * 26.5, 52, 7.5), A.fill());
+        foil(A, W, H) {
+          ((A.lineWidth = 5),
+            at.rr(A, 6, 6, W - 12, H - 12, 10),
+            A.stroke(),
+            (A.font = `${Math.round(H * 0.66)}px ${Pi.fat}`),
+            (A.textAlign = "center"),
+            (A.textBaseline = "middle"),
+            A.fillText("2027", W / 2, H / 2 + 3));
         },
-        9,
-        "#f4a6b6",
-      ),
-      [-0.5, -0.25, 0, 0.25, 0.5].forEach((A, W) => {
-        let q = 0.46 + (W % 2) * 0.07,
-          Q = se({
-            w: 0.13,
-            h: q,
-            res: 5,
-            thick: 0.03,
-            edge: "#ffffff",
-            draw(ae, ve, Ee) {
-              (at.rr(ae, 1, 0, ve - 2, Ee, 3),
-                (ae.fillStyle = "#fbf5e6"),
-                ae.fill(),
-                ae.save(),
-                ae.clip(),
-                (ae.strokeStyle = ["#cf3a44", "#2f8f83", "#2c3a7c"][W % 3]),
-                (ae.lineWidth = 3.2));
-              for (let Fe = -2; Fe < 9; Fe++)
-                (ae.beginPath(),
-                  ae.moveTo(-3, Fe * 8.5),
-                  ae.lineTo(ve + 3, Fe * 8.5 - 8),
-                  ae.stroke());
-              ae.restore();
-            },
-          });
-        (Q.position.set(A, 3.44, 0.27), Z.add(Q));
-        let Re = se({
-          w: 0.26,
-          h: 0.36,
+      });
+      (plaque.position.set(0, 0.5, 0.26), Z.add(plaque));
+      // sparkler: batang + percikan bercahaya (ikut animasi nyala saat Encore)
+      [
+        [-1.72, 2.05, 0.1],
+        [-1.48, 2.45, -0.06],
+        [1.48, 2.45, 0.06],
+        [1.72, 2.05, -0.1],
+      ].forEach(([x, h, tilt], k) => {
+        let stick = se({
+          w: 0.08,
+          h,
           res: 5,
           thick: 0.02,
-          face: 0,
-          mat: ci(16761950, 5),
-          edge: ci(16751152, 5),
-          cast: !1,
-          draw(ae) {
-            ds.flame(ae, 13, 34, 28);
+          edge: "#9a9a9a",
+          draw(A, W, H) {
+            ((A.fillStyle = "#8d8d93"), A.fillRect(W * 0.3, 0, W * 0.4, H));
+            A.fillStyle = "#3a3a3a";
+            A.fillRect(W * 0.15, 0, W * 0.7, H * 0.55);
           },
         });
-        (Re.position.set(A, 3.44 + q - 0.02, 0.275),
-          Z.add(Re),
-          t.flames.push(Re));
-      }));
-    for (let A of [-0.62, -0.37, -0.12, 0.13, 0.38, 0.63]) {
-      let W = Dn(
-        0.075,
-        ei({ color: 13115439, rough: 0.2, clearcoat: 1, sheen: 0, grain: 0 }),
-      );
-      (W.position.set(A, 3.5, 0.33), (W.castShadow = !0), Z.add(W));
+        (stick.position.set(x, 0.55, 0.16), (stick.rotation.z = tilt), Z.add(stick));
+        let spark = se({
+          w: 0.56,
+          h: 0.56,
+          res: 4,
+          thick: 0.02,
+          face: 0,
+          mat: ci([16769432, 16772822, 16761950, 16775920][k], 5),
+          edge: ci(16761950, 5),
+          cast: !1,
+          draw(A, W, H) {
+            nySpark(A, W / 2, H / 2, W * 0.46);
+          },
+        });
+        (spark.position.set(x - Math.sin(tilt) * h, 0.55 + Math.cos(tilt) * h - 0.28, 0.17),
+          Z.add(spark),
+          t.flames.push(spark));
+      });
     }
     let et = i.layer(1.98, {
         struts: [
@@ -47280,14 +47456,11 @@ vec3 pBump(vec3 surf_pos, vec3 surf_norm, vec2 dHdxy, float fd){
       res: 2.4,
       thick: 0.035,
       edge: "#fff6e6",
-      draw(v) {
-        ds.cakeSmall(v);
+      draw(v, W, H) {
+        nyCandleTube(v, W, H, !1);
       },
-      foil(v) {
-        ds.cakeSmallFoil(v);
-      },
-      gloss(v) {
-        ds.cakeSmallGloss(v);
+      foil(v, W, H) {
+        nyCandleTube(v, W, H, !0);
       },
     });
     (h.scale.setScalar(1.08), h.position.set(-0.25, -1.66, 0.24), e.add(h));
@@ -47307,6 +47480,27 @@ vec3 pBump(vec3 surf_pos, vec3 surf_norm, vec2 dHdxy, float fd){
     (u.position.set(-0.25, -1.66 + 2.52 * 1.08, 0.27),
       e.add(u),
       (i.coverFlame = u));
+    // [Tahun Baru] ledakan kembang api di langit sampul
+    [
+      [-1.35, 0.55, 1.5, 16769432],
+      [0.55, 0.95, 1.05, 12578815],
+      [-0.15, 1.2, 0.7, 16756171],
+    ].forEach(([x, y, s, col], k) => {
+      let b = se({
+        w: s,
+        h: s,
+        res: 3,
+        thick: 0.01,
+        face: 0,
+        mat: ci(col, 2.2),
+        edge: ci(col, 2),
+        cast: !1,
+        draw(v, W, H) {
+          nyBurst(v, W / 2, H / 2, W * 0.46, ["#000"], 10 + k, 20);
+        },
+      });
+      (b.position.set(x, y, 0.2), e.add(b));
+    });
     let d = se({
       w: 6.6,
       h: 0.62,
@@ -47630,21 +47824,21 @@ vec3 pBump(vec3 surf_pos, vec3 surf_norm, vec2 dHdxy, float fd){
       Ea();
       (({ D: qt } = Bi),
         (Pn = {
-          title: "The Birthday Spectacular",
-          cover1: "THE BIRTHDAY",
-          cover2: "SPECTACULAR",
-          coverTop: "ONE NIGHT ONLY",
-          ticket1: "ADMIT ONE",
-          ticket2: "GUEST OF HONOUR",
-          ticket3: "ROW A \xB7 BEST SEAT IN THE HOUSE",
-          headline1: "HAPPY",
-          headline2: "BIRTHDAY",
-          banner: "HELD OVER FOR ANOTHER SENSATIONAL YEAR",
-          sign: "APPLAUSE",
-          flap1: "THE REVIEWS ARE IN",
-          flap2: "unfold to read them, then add yours",
-          sheetTitle: "RAVE REVIEWS",
-          sheetSub: "Draw, type or scribble yours anywhere",
+          title: "Selamat Tahun Baru",
+          cover1: "SELAMAT",
+          cover2: "TAHUN BARU",
+          coverTop: "SAMBUT 2027",
+          ticket1: "TIKET VIP",
+          ticket2: "TAMU KEHORMATAN",
+          ticket3: "BARIS A \xB7 KURSI TERBAIK",
+          headline1: "SELAMAT",
+          headline2: "TAHUN BARU",
+          banner: "SEMOGA 2027 PENUH BAHAGIA & KESUKSESAN",
+          sign: "2027",
+          flap1: "UCAPAN SUDAH TIBA",
+          flap2: "buka untuk membaca ucapan dari kami",
+          sheetTitle: "UCAPAN & DOA",
+          sheetSub: "Ucapan selamat tahun baru untukmu",
         }));
       Fo = {
         title: Pn.title,
@@ -50828,8 +51022,8 @@ vec3 pBump(vec3 surf_pos, vec3 surf_norm, vec2 dHdxy, float fd){
           })));
       _1 = {
         id: "farewell",
-        label: "Farewell",
-        blurb: "Bon Voyage: a hot-air balloon send-off",
+        label: "Perpisahan",
+        blurb: "Bon Voyage: pelepasan dengan balon udara",
         title: "Bon Voyage",
         copy: Li,
         day: !0,
@@ -52695,8 +52889,8 @@ vec3 pBump(vec3 surf_pos, vec3 surf_norm, vec2 dHdxy, float fd){
           }));
       B1 = {
         id: "anniversary",
-        label: "Work anniversary",
-        blurb: "The Summit Log: another year, another summit",
+        label: "Ulang tahun kerja",
+        blurb: "The Summit Log: satu tahun lagi, satu puncak lagi",
         title: "The Summit Log",
         copy: Ci,
         bg: 14340815,
@@ -54474,8 +54668,8 @@ vec3 pBump(vec3 surf_pos, vec3 surf_norm, vec2 dHdxy, float fd){
         });
       k1 = {
         id: "baby",
-        label: "New baby",
-        blurb: "The Nest: the whole wood welcomes a new arrival",
+        label: "Kelahiran bayi",
+        blurb: "The Nest: seisi hutan menyambut si kecil",
         title: "Hello, Little One",
         copy: Tn,
         day: !0,
@@ -54659,8 +54853,8 @@ vec3 pBump(vec3 surf_pos, vec3 surf_norm, vec2 dHdxy, float fd){
       L1();
       O1();
       Fo.id = "birthday";
-      Fo.label = "Birthday";
-      Fo.blurb = "The Birthday Spectacular: a toy theatre";
+      Fo.label = "Tahun Baru";
+      Fo.blurb = "Selamat Tahun Baru: panggung pesta pergantian tahun";
       ((hr = { birthday: Fo, farewell: _1, anniversary: B1, baby: k1 }),
         (w0 = ["birthday", "farewell", "anniversary", "baby"]));
     });
@@ -55720,7 +55914,7 @@ vec3 pBump(vec3 surf_pos, vec3 surf_norm, vec2 dHdxy, float fd){
           (p.font = `${Math.max(12, 30 * te.z)}px ${gu(Z)}`),
           (p.textAlign = "center"),
           (p.textBaseline = "middle"),
-          p.fillText(g ? "Tap to write here" : "Click to write here", H, xe));
+          p.fillText(g ? "Ketuk untuk menulis" : "Klik untuk menulis", H, xe));
       }
       if (B && R === "draw") {
         let [H, xe] = we(B[0], B[1]),
@@ -55971,7 +56165,7 @@ vec3 pBump(vec3 surf_pos, vec3 surf_norm, vec2 dHdxy, float fd){
         (E.t.trim() &&
           !M.includes(E) &&
           (M.length >= Ji.items
-            ? o(`You can leave up to ${Ji.items} notes.`)
+            ? o(`Anda bisa meninggalkan hingga ${Ji.items} catatan.`)
             : M.push(E)),
           Ie(),
           M.includes(E) && t.save(M.map(Pa), !0),
@@ -55984,7 +56178,7 @@ vec3 pBump(vec3 surf_pos, vec3 surf_norm, vec2 dHdxy, float fd){
       }));
     function vi(E, F) {
       if (M.length >= Ji.items) {
-        o(`You can leave up to ${Ji.items} notes. Edit or delete one.`);
+        o(`Anda bisa meninggalkan hingga ${Ji.items} catatan. Edit atau hapus salah satunya.`);
         return;
       }
       let H = {
@@ -56092,7 +56286,7 @@ vec3 pBump(vec3 surf_pos, vec3 surf_norm, vec2 dHdxy, float fd){
         }
         if (!S) {
           if (M.length >= Ji.items) {
-            (o(`You can leave up to ${Ji.items} notes. Edit or delete one.`),
+            (o(`Anda bisa meninggalkan hingga ${Ji.items} catatan. Edit atau hapus salah satunya.`),
               (bt = ht()));
             return;
           }
@@ -56112,7 +56306,7 @@ vec3 pBump(vec3 surf_pos, vec3 surf_norm, vec2 dHdxy, float fd){
           B = [Jt, Gt, Jt + _a, Gt + ac];
         }
         if (S.q.length >= 60) {
-          o("This drawing is full. Tap Finish drawing and start another.");
+          o("Gambar ini sudah penuh. Ketuk Selesai menggambar lalu mulai yang baru.");
           return;
         }
         let Ke =
@@ -56436,11 +56630,11 @@ vec3 pBump(vec3 surf_pos, vec3 surf_norm, vec2 dHdxy, float fd){
         (m.style.top = ti(H + 16, 8, K - 40) + "px"));
       let xe = K1(E.u);
       if (
-        ((m.textContent = xe === void 0 ? "\u2026" : xe || "Someone"),
+        ((m.textContent = xe === void 0 ? "\u2026" : xe || "Seseorang"),
         xe === void 0)
       ) {
         let Ae = await Y1(e, [E.u]);
-        Ze === E.u && (m.textContent = Ae[E.u] || "Someone");
+        Ze === E.u && (m.textContent = Ae[E.u] || "Seseorang");
       }
       g &&
         setTimeout(() => {
@@ -56489,7 +56683,7 @@ vec3 pBump(vec3 surf_pos, vec3 surf_norm, vec2 dHdxy, float fd){
       if (C) {
         if (v) {
           let E = (t.docs.get(v) || []).filter((H) => H && H.i !== C.id);
-          ((await t.moderate(v, E)) || o("Could not remove that note."),
+          ((await t.moderate(v, E)) || o("Catatan itu tidak bisa dihapus."),
             (C = null),
             (v = null));
         } else
@@ -56513,7 +56707,7 @@ vec3 pBump(vec3 surf_pos, vec3 surf_norm, vec2 dHdxy, float fd){
         ) {
           let H = le();
           H.g !== D &&
-            (gs(H.g), o(`That page is full, so here is page ${H.g + 1}.`));
+            (gs(H.g), o(`Halaman itu penuh, jadi ini halaman ${H.g + 1}.`));
         }
         (E === "type" &&
           !F &&
@@ -56578,26 +56772,26 @@ vec3 pBump(vec3 surf_pos, vec3 surf_norm, vec2 dHdxy, float fd){
         `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${me[E]}</svg>`;
     u.innerHTML = `
     <div class="row main">
-      <div class="seg" role="group" aria-label="Tool">
-        <button id="t-move" data-tool="move" title="Move (V)">${de("move")}<span>Move</span></button>
-        <button id="t-draw" data-tool="draw" title="Draw (D)">${de("draw")}<span>Draw</span></button>
-        <button id="t-type" data-tool="type" title="Type (T)">${de("type")}<span>Type</span></button>
+      <div class="seg" role="group" aria-label="Alat">
+        <button id="t-move" data-tool="move" title="Geser (V)">${de("move")}<span>Geser</span></button>
+        <button id="t-draw" data-tool="draw" title="Gambar (D)">${de("draw")}<span>Gambar</span></button>
+        <button id="t-type" data-tool="type" title="Ketik (T)">${de("type")}<span>Ketik</span></button>
       </div>
-      <button id="b-undo" class="icon" title="Undo" aria-label="Undo">${de("undo")}</button>
-      <button id="b-redo" class="icon" title="Redo" aria-label="Redo">${de("redo")}</button>
-      <button id="b-del" class="icon" title="Delete note" aria-label="Delete note">${de("del")}</button>
+      <button id="b-undo" class="icon" title="Urungkan" aria-label="Urungkan">${de("undo")}</button>
+      <button id="b-redo" class="icon" title="Ulangi" aria-label="Ulangi">${de("redo")}</button>
+      <button id="b-del" class="icon" title="Hapus catatan" aria-label="Hapus catatan">${de("del")}</button>
       <span class="grow"></span>
-      <div class="pager" id="pager"><button id="b-prev" class="icon" aria-label="Previous page">${de("prev")}</button><span id="pg-label">Page 1</span><button id="b-next" class="icon" aria-label="Next page">${de("next")}</button></div>
-      <button id="b-fit" class="icon" title="Fit the sheet" aria-label="Fit the sheet">${de("fit")}</button>
-      <button id="b-done" class="primary">Done</button>
+      <div class="pager" id="pager"><button id="b-prev" class="icon" aria-label="Halaman sebelumnya">${de("prev")}</button><span id="pg-label">Hal. 1</span><button id="b-next" class="icon" aria-label="Halaman berikutnya">${de("next")}</button></div>
+      <button id="b-fit" class="icon" title="Lihat seluruh kertas" aria-label="Lihat seluruh kertas">${de("fit")}</button>
+      <button id="b-done" class="primary">Selesai</button>
     </div>
     <div class="row sub" id="sub">
       <button id="b-font" class="fontbtn" aria-haspopup="true"></button>
-      <div class="sizes" id="sizes" role="group" aria-label="Pen size">${hx.map((E, F) => `<button data-size="${F}" aria-label="Pen size ${F + 1}"><i style="width:${5 + F * 5}px;height:${5 + F * 5}px"></i></button>`).join("")}</div>
-      <div class="inks" id="inks" role="group" aria-label="Ink">${Nr.map((E, F) => `<button data-ink="${F}" title="${E.n}" aria-label="${E.n} ink" class="${E.m ? "metal" : ""}" style="--c:${E.c}"></button>`).join("")}</div>
-      <button id="b-finish" class="ghost">Finish drawing</button>
+      <div class="sizes" id="sizes" role="group" aria-label="Ukuran pena">${hx.map((E, F) => `<button data-size="${F}" aria-label="Ukuran pena ${F + 1}"><i style="width:${5 + F * 5}px;height:${5 + F * 5}px"></i></button>`).join("")}</div>
+      <div class="inks" id="inks" role="group" aria-label="Tinta">${Nr.map((E, F) => `<button data-ink="${F}" title="${E.n}" aria-label="Tinta ${E.n}" class="${E.m ? "metal" : ""}" style="--c:${E.c}"></button>`).join("")}</div>
+      <button id="b-finish" class="ghost">Selesai menggambar</button>
     </div>
-    <div class="fonts" id="fonts" hidden>${In.map((E, F) => `<button data-font="${F}" style="font-family:'${E.n}',cursive;font-size:${Math.round(21 * E.k)}px">${l || "Happy birthday"}<small>${E.n}</small></button>`).join("")}</div>`;
+    <div class="fonts" id="fonts" hidden>${In.map((E, F) => `<button data-font="${F}" style="font-family:'${E.n}',cursive;font-size:${Math.round(21 * E.k)}px">${l || "Selamat tahun baru"}<small>${E.n}</small></button>`).join("")}</div>`;
     let $ = (E) => u.querySelector("#" + E);
     (u.addEventListener("pointerdown", (E) => {
       b && E.target.closest("button") && E.preventDefault();
@@ -56654,7 +56848,7 @@ vec3 pBump(vec3 surf_pos, vec3 surf_norm, vec2 dHdxy, float fd){
         ($("b-del").disabled = !C));
       let E = ne();
       (($("pager").hidden = E < 2),
-        ($("pg-label").textContent = `Page ${D + 1} of ${E}`),
+        ($("pg-label").textContent = `Hal. ${D + 1} dari ${E}`),
         ($("b-prev").disabled = D <= 0),
         ($("b-next").disabled = D >= E - 1));
       let F = R === "type" || (C && !v && C.k === "t" && R === "move");
@@ -56688,47 +56882,47 @@ vec3 pBump(vec3 surf_pos, vec3 surf_norm, vec2 dHdxy, float fd){
         ),
         (d.style.visibility = u.classList.contains("typing") ? "hidden" : ""),
         ($("b-done").textContent =
-          b || (S && S.q.length) ? "Done" : "Back to card"),
+          b || (S && S.q.length) ? "Selesai" : "Kembali ke kartu"),
         ue());
     }
     function ue() {
       let E = "";
       if (!re)
-        E = "You are viewing the notes. Drag to pan, pinch or scroll to zoom.";
+        E = "Anda sedang melihat ucapan. Seret untuk menggeser, cubit atau scroll untuk zoom.";
       else if (b)
         E =
           b.t.length >= Ji.chars
-            ? `That is the ${Ji.chars}-character limit.`
+            ? `Batasnya ${Ji.chars} karakter.`
             : "Type your note. Pick a font or ink below, then Done.";
       else if (R === "draw")
         E =
           S && S.q.length
-            ? "Keep drawing inside the dashed box, or Finish drawing."
+            ? "Terus menggambar di dalam kotak putus-putus, atau ketuk Selesai menggambar."
             : g
-              ? "Draw with your finger. Two fingers pan and zoom."
-              : "Draw with the mouse or a pen.";
+              ? "Gambar dengan jari. Dua jari untuk menggeser dan zoom."
+              : "Gambar dengan mouse atau pena.";
       else if (R === "type")
         E = g
-          ? "Tap the paper where your note should go."
-          : "Click the paper where your note should go.";
+          ? "Ketuk kertas di tempat ucapan Anda akan ditaruh."
+          : "Klik kertas di tempat ucapan Anda akan ditaruh.";
       else if (C && v)
-        E = "Someone else\u2019s note. As an editor you can delete it.";
+        E = "Ini ucapan orang lain. Sebagai editor, Anda bisa menghapusnya.";
       else if (C) {
         let F = ko(C),
           H = !1;
         for (let xe of x.values())
           for (let Ae of xe) Ae.g === D && px(F, ko(Ae), -6) && (H = !0);
         E = H
-          ? "This overlaps someone else\u2019s note. You can leave it, or drag it clear."
+          ? "Ini menumpuk ucapan orang lain. Biarkan saja, atau geser menjauh."
           : C.k === "t"
-            ? "Drag to move. Corners resize, the round handle turns, side handles wrap. Click again to edit."
-            : "Drag to move. Corners resize, the round handle turns.";
+            ? "Seret untuk memindah. Sudut untuk ubah ukuran, pegangan bulat untuk memutar, sisi untuk lebar teks. Klik lagi untuk mengedit."
+            : "Seret untuk memindah. Sudut untuk ubah ukuran, pegangan bulat untuk memutar.";
       } else
         M.length
-          ? (E = "Pick a note to move it, or add another with Draw or Type.")
+          ? (E = "Pilih ucapan untuk dipindah, atau tambah lagi dengan Gambar atau Ketik.")
           : (E = g
-              ? "Tap the paper to write, or pick Draw."
-              : "Click the paper to write, or pick Draw.");
+              ? "Ketuk kertas untuk menulis, atau pilih Gambar."
+              : "Klik kertas untuk menulis, atau pilih Gambar.");
       d.textContent = E;
     }
     function nt() {
@@ -56991,17 +57185,17 @@ vec3 pBump(vec3 surf_pos, vec3 surf_norm, vec2 dHdxy, float fd){
       Ua = new URLSearchParams(location.search),
       yx = {
         viewer:
-          "Try signing it! Only you will see your note. Make your own to start a new card.",
+          "Coba tanda tangani! Hanya Anda yang akan melihat ucapan Anda. Buat salinan sendiri untuk kartu baru.",
         unsure:
-          "Signing works for people in the card owner\u2019s organisation. If that is not you, make a copy for your own team.",
+          "Tanda tangan bersama hanya untuk orang di organisasi pemilik kartu. Kalau bukan Anda, buat salinan untuk tim Anda sendiri.",
         signedout:
-          "Try signing it! Only you will see your note. Make your own to start a new card.",
+          "Coba tanda tangani! Hanya Anda yang akan melihat ucapan Anda. Buat salinan sendiri untuk kartu baru.",
         outside:
-          "Try signing it! Only you will see your note. Make your own to start a new card.",
+          "Coba tanda tangani! Hanya Anda yang akan melihat ucapan Anda. Buat salinan sendiri untuk kartu baru.",
         standalone:
-          "Try signing it! Only you will see your note. Make your own to start a new card.",
+          "Coba tanda tangani! Hanya Anda yang akan melihat ucapan Anda. Buat salinan sendiri untuk kartu baru.",
         local:
-          "Only you can see your signature. Make your own to start a new card.",
+          "Hanya Anda yang bisa melihat tanda tangan Anda. Buat salinan sendiri untuk kartu baru.",
       },
       Sx = 0;
     function oc(i) {
@@ -57195,7 +57389,7 @@ vec3 pBump(vec3 surf_pos, vec3 surf_norm, vec2 dHdxy, float fd){
           phone: Ua.has("phone") ? !0 : void 0,
         });
       } catch (B) {
-        (console.warn("3D unavailable, using the flat card", B),
+        (console.warn("3D tidak tersedia, memakai kartu datar", B),
           (n = M3()),
           document.body.classList.add("flat"));
       }
@@ -57212,18 +57406,18 @@ vec3 pBump(vec3 surf_pos, vec3 surf_norm, vec2 dHdxy, float fd){
           onStatus: (B) => {
             let k = Lt("status"),
               G = {
-                saving: "Saving\u2026",
-                saved: "Saved",
-                unsaved: "Saving\u2026",
-                retry: "Could not save. Trying again\u2026",
-                slow: "Still loading the notes\u2026",
-                error: "The notes could not be loaded.",
-                revoked: "Your access to this card changed.",
-                full: "This card is full.",
-                toobig: "That note is too big to save.",
+                saving: "Menyimpan\u2026",
+                saved: "Tersimpan",
+                unsaved: "Menyimpan\u2026",
+                retry: "Gagal menyimpan. Mencoba lagi\u2026",
+                slow: "Masih memuat ucapan\u2026",
+                error: "Ucapan tidak bisa dimuat.",
+                revoked: "Akses Anda ke kartu ini berubah.",
+                full: "Kartu ini sudah penuh.",
+                toobig: "Ucapan itu terlalu besar untuk disimpan.",
                 live: "",
                 offline: "",
-                local: "Only you can see your signature",
+                local: "Hanya Anda yang bisa melihat tanda tangan Anda",
               };
             if (B === "refused") {
               ((o = !0),
@@ -57288,19 +57482,19 @@ vec3 pBump(vec3 surf_pos, vec3 surf_norm, vec2 dHdxy, float fd){
           (y.textContent =
             h() || f() === "signedout"
               ? c.mineCount
-                ? "Edit your note"
-                : "Sign the card"
-              : "Read the notes"),
+                ? "Edit ucapan Anda"
+                : "Tanda tangani kartu"
+              : "Baca ucapan"),
           (p.hidden = !G || !!n.flat));
         let K = c.count,
           re = Lt("count");
         ((re.hidden = !G || !K),
           (re.textContent =
-            K === 1 ? "1 person has signed" : `${K} people have signed`));
+            K === 1 ? "1 orang sudah menandatangani" : `${K} orang sudah menandatangani`));
         let Z = c.pagesUsed(),
           fe = Lt("cpager");
         ((fe.hidden = !G || Z < 2 || B.p < 1),
-          (Lt("cp-label").textContent = `Page ${c.page + 1} of ${Z}`),
+          (Lt("cp-label").textContent = `Hal. ${c.page + 1} dari ${Z}`),
           (Lt("cp-prev").disabled = c.page <= 0),
           (Lt("cp-next").disabled = c.page >= Z - 1));
         let Le = f(),
@@ -57310,12 +57504,12 @@ vec3 pBump(vec3 surf_pos, vec3 surf_norm, vec2 dHdxy, float fd){
           (Lt("preview").hidden = !a),
           a &&
             (Lt("preview-text").textContent =
-              "Previewing as: " +
+              "Pratinjau sebagai: " +
               {
-                signer: "Contributor",
-                viewer: "View only",
-                outside: "Outside your organisation",
-                signedout: "Signed out",
+                signer: "Kontributor",
+                viewer: "Hanya lihat",
+                outside: "Di luar organisasi",
+                signedout: "Belum masuk",
               }[a]));
       }
       ((m.onclick = () => {
@@ -57373,18 +57567,18 @@ vec3 pBump(vec3 surf_pos, vec3 surf_norm, vec2 dHdxy, float fd){
           (k.onclick = async () => {
             if (B === ms.id) return;
             if (!(await Ax(s, B))) {
-              oc("Could not change the occasion.");
+              oc("Desain kartu tidak bisa diganti.");
               return;
             }
             (oc(
-              "Switching to the " + hr[B].label.toLowerCase() + " design\u2026",
+              "Mengganti ke desain " + hr[B].label.toLowerCase() + "\u2026",
             ),
               setTimeout(() => {
                 try {
                   location.reload();
                 } catch {}
                 setTimeout(
-                  () => oc("Reopen the card to see the new design."),
+                  () => oc("Buka ulang kartu untuk melihat desain baru."),
                   1500,
                 );
               }, 500));
@@ -57450,7 +57644,7 @@ vec3 pBump(vec3 surf_pos, vec3 surf_norm, vec2 dHdxy, float fd){
       let e = document.getElementById("loading");
       e &&
         (e.querySelector("p").textContent =
-          "This card could not be loaded. Try reloading the page.");
+          "Kartu ini tidak bisa dimuat. Coba muat ulang halaman.");
     });
   });
   b3();

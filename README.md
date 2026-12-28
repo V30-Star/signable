@@ -1,6 +1,6 @@
 # Signable E-Card (GitHub Pages)
 
-Kartu ucapan 3D pop-up. Anda yang mengisi semua ucapan, lalu membagikan link-nya. Penerima hanya melihat kartu yang sudah terisi.
+Kartu ucapan 3D pop-up bertema Tahun Baru. Anda yang mengisi semua ucapan, lalu membagikan link-nya. Penerima hanya melihat kartu yang sudah terisi.
 
 - **Link untuk penerima:** `https://v30-star.github.io/signable/`
 - **Mode edit (untuk Anda):** `https://v30-star.github.io/signable/?edit`
@@ -10,7 +10,7 @@ Kartu ucapan 3D pop-up. Anda yang mengisi semua ucapan, lalu membagikan link-nya
 1. Buka link **mode edit**. Panel "Mode edit kartu" muncul di kiri atas.
 2. Kalau diminta, pilih desain (ulang tahun, perpisahan, anniversary, bayi).
 3. Di **Menandatangani sebagai**, ketik nama orang pertama, lalu klik **Ganti**.
-4. Klik **Open the card**, lalu **Sign the card**. Tulis atau gambar ucapannya (Draw / Type), lalu **Back to card**. Ucapan tersimpan otomatis.
+4. Klik **Buka kartu**, lalu **Tanda tangani kartu**. Tulis atau gambar ucapannya (**Gambar** / **Ketik**), lalu **Kembali ke kartu**. Ucapan tersimpan otomatis.
 5. Ulangi langkah 3–4 untuk setiap orang. Setiap nama menjadi satu penanda tangan, dan namanya muncul saat penerima mengarahkan kursor atau mengetuk ucapan itu.
 6. Opsional: buka **Teks di kartu** untuk mengganti tulisan di kartu, misalnya `headline2` → nama penerima. Klik **Terapkan teks**.
 7. Klik **Pratinjau** untuk melihat kartu persis seperti yang dilihat penerima.
@@ -49,11 +49,13 @@ Bentuk `card.json`:
 }
 ```
 
-`design` bisa `birthday`, `farewell`, `anniversary`, atau `baby`. `items` dibuat oleh editor kartu, jadi jangan diketik manual.
+`design` bisa `birthday` (sekarang bertema Tahun Baru), `farewell`, `anniversary`, atau `baby`. `items` dibuat oleh editor kartu, jadi jangan diketik manual.
 
 ## Mengedit kode
 
-- Teks bawaan tiap desain: cari `"The Birthday Spectacular"`, `"Bon Voyage"`, `"The Summit Log"`, atau `"Hello, Little One"` di `app.js`.
+- Teks bawaan tiap desain: cari `"Selamat Tahun Baru"`, `"Bon Voyage"`, `"The Summit Log"`, atau `"Hello, Little One"` di `app.js`.
+- Gambar Tahun Baru (jam, kembang api, tabung, sparkler): cari `[Tahun Baru]` di `app.js`.
+- Teks tombol dan petunjuk di layar tanda tangan: di `app.js`, misalnya cari `"Tanda tangani kartu"` atau `"Selesai menggambar"`.
 - Kecepatan dan kualitas grafis: blok `ECARD` di baris paling atas `app.js` (`textureScale`, `shadowMapSize`, `maxPixelRatio`, …).
 - Teks tombol dan panel: `index.html`.
 
