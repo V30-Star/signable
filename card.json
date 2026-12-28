@@ -7,15 +7,91 @@
   "coverTop": "SAMBUT 2027",
   "ticket1": "TIKET VIP",
   "ticket2": "TAMU KEHORMATAN",
-  "ticket3": "BARIS A \u00b7 KURSI TERBAIK",
+  "ticket3": "BARIS A · KURSI TERBAIK",
   "headline1": "SELAMAT",
   "headline2": "TAHUN BARU",
   "banner": "SEMOGA 2027 PENUH BAHAGIA & KESUKSESAN",
   "sign": "2027",
   "flap1": "UCAPAN SUDAH TIBA",
-  "flap2": "buka untuk membaca ucapan dari kami",
+  "flap2": "buka untuk membaca ucapanku",
   "sheetTitle": "UCAPAN & DOA",
-  "sheetSub": "Ucapan selamat tahun baru untukmu"
+  "sheetSub": "Für dich, Liebe — with all my heart"
  },
- "signers": {}
+ "signers": {
+  "s_dein-schatz": {
+   "name": "Dein Schatz",
+   "items": [
+    {
+     "i": "liebe1",
+     "k": "t",
+     "x": 280,
+     "y": 300,
+     "s": 1.0,
+     "r": -0.045,
+     "z": 1798466390905,
+     "g": 0,
+     "t": "Liebe,\nFrohes neues Jahr! 2026 was beautiful because you were in it. Let's make 2027 even better, zusammen.",
+     "f": 0,
+     "c": 0,
+     "w": 380
+    },
+    {
+     "i": "liebe2",
+     "k": "t",
+     "x": 1000,
+     "y": 280,
+     "s": 0.95,
+     "r": 0.025,
+     "z": 1798466390906,
+     "g": 0,
+     "t": "Thank you for every laugh, every hug and every late-night talk. Du bist mein Lieblingsmensch.",
+     "f": 1,
+     "c": 3,
+     "w": 400
+    },
+    {
+     "i": "liebe3",
+     "k": "t",
+     "x": 1720,
+     "y": 300,
+     "s": 0.95,
+     "r": 0.04,
+     "z": 1798466390907,
+     "g": 0,
+     "t": "My prayer for you this year: health, peace and a heart full of joy. Mögen all deine Träume wahr werden.",
+     "f": 2,
+     "c": 4,
+     "w": 380
+    },
+    {
+     "i": "liebe4",
+     "k": "t",
+     "x": 290,
+     "y": 650,
+     "s": 0.95,
+     "r": 0.035,
+     "z": 1798466390908,
+     "g": 0,
+     "t": "Wherever this year takes us, I only want one thing: you, right next to me. Hand in Hand, immer.",
+     "f": 4,
+     "c": 0,
+     "w": 380
+    },
+    {
+     "i": "liebe5",
+     "k": "t",
+     "x": 1180,
+     "y": 600,
+     "s": 1.0,
+     "r": -0.025,
+     "z": 1798466390909,
+     "g": 0,
+     "t": "Meine Liebe, ich liebe dich.\nDu bist mein Zuhause, mein Glück und mein schönster Gedanke an jedem Tag. Danke, dass es dich gibt.\nFür immer dein.",
+     "f": 0,
+     "c": 2,
+     "w": 640
+    }
+   ]
+  }
+ }
 }
