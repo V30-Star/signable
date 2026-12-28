@@ -1,5 +1,21 @@
 {
  "design": "birthday",
- "copy": {},
+ "copy": {
+  "title": "Selamat Tahun Baru",
+  "cover1": "SELAMAT",
+  "cover2": "TAHUN BARU",
+  "coverTop": "SAMBUT 2027",
+  "ticket1": "TIKET VIP",
+  "ticket2": "TAMU KEHORMATAN",
+  "ticket3": "BARIS A \u00b7 KURSI TERBAIK",
+  "headline1": "SELAMAT",
+  "headline2": "TAHUN BARU",
+  "banner": "SEMOGA 2027 PENUH BAHAGIA & KESUKSESAN",
+  "sign": "2027",
+  "flap1": "UCAPAN SUDAH TIBA",
+  "flap2": "buka untuk membaca ucapan dari kami",
+  "sheetTitle": "UCAPAN & DOA",
+  "sheetSub": "Ucapan selamat tahun baru untukmu"
+ },
  "signers": {}
 }
