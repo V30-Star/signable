@@ -36,6 +36,7 @@ Tombol unduh di mode edit otomatis memberi nama file yang sesuai (`budi.json`). 
 | `app.js` | Kode kartu 3D (sudah dirapikan, bisa diedit). Pengaturan kecepatan/kualitas ada di blok `ECARD` paling atas |
 | `ecard-host.js` | Pengganti penyimpanan Claude: membaca `card.json`, plus panel mode edit |
 | `card.json` | Isi kartu: desain, teks, dan semua ucapan |
+| `ecard-sound.js` | Suara: denting jam, kembang api, melodi "Auld Lang Syne" (domain publik), tombol 🔊. Volume/tempo di `SOUND` paling atas |
 
 Bentuk `card.json`:
 
@@ -55,6 +56,7 @@ Bentuk `card.json`:
 
 - Teks bawaan tiap desain: cari `"Selamat Tahun Baru"`, `"Bon Voyage"`, `"The Summit Log"`, atau `"Hello, Little One"` di `app.js`.
 - Gambar Tahun Baru (jam, kembang api, tabung, sparkler): cari `[Tahun Baru]` di `app.js`.
+- Maskot kelinci Koko (warna bulu, syal, gerakan lompat/lambai): cari `[Tahun Baru] Koko` di `app.js`. Warna ada di objek `C`, gerakan di `t.nyAnim.push(...)`.
 - Teks tombol dan petunjuk di layar tanda tangan: di `app.js`, misalnya cari `"Tanda tangani kartu"` atau `"Selesai menggambar"`.
 - Kecepatan dan kualitas grafis: blok `ECARD` di baris paling atas `app.js` (`textureScale`, `shadowMapSize`, `maxPixelRatio`, …).
 - Teks tombol dan panel: `index.html`.

@@ -45659,7 +45659,7 @@ vec3 pBump(vec3 surf_pos, vec3 surf_norm, vec2 dHdxy, float fd){
   }
   // ===== akhir gambar tambahan =====
   function A1(i, e) {
-    let t = { flames: [], bulbs: [], stars: [], cups: [] },
+    let t = { flames: [], bulbs: [], stars: [], cups: [], nyAnim: [] },
       n = di(14266970, 0.35),
       s = (A, W, q, Q, Re, ae = 0.05) => {
         let ve = Dn(ae * 1.5, n);
@@ -46803,8 +46803,6 @@ vec3 pBump(vec3 surf_pos, vec3 surf_norm, vec2 dHdxy, float fd){
       (plaque.position.set(0, 0.5, 0.26), Z.add(plaque));
       // sparkler: batang + percikan bercahaya (ikut animasi nyala saat Encore)
       [
-        [-1.72, 2.05, 0.1],
-        [-1.48, 2.45, -0.06],
         [1.48, 2.45, 0.06],
         [1.72, 2.05, -0.1],
       ].forEach(([x, h, tilt], k) => {
@@ -46837,6 +46835,212 @@ vec3 pBump(vec3 surf_pos, vec3 surf_norm, vec2 dHdxy, float fd){
         (spark.position.set(x - Math.sin(tilt) * h, 0.55 + Math.cos(tilt) * h - 0.28, 0.17),
           Z.add(spark),
           t.flames.push(spark));
+      });
+    }
+
+    // [Tahun Baru] Koko: maskot kelinci karamel bertelinga turun (karakter orisinal)
+    {
+      let C = { fur: "#c98b55", furD: "#9a6136", furL: "#e2ad7a", cream: "#fbeedd", pink: "#f2a3a8", ink: "#2a1a14", scarf: "#c2283a" },
+        oval = (A, x, y, rx, ry, fill, stroke, lw = 3) => {
+          (A.beginPath(), A.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2));
+          fill && ((A.fillStyle = fill), A.fill());
+          stroke && ((A.strokeStyle = stroke), (A.lineWidth = lw), A.stroke());
+        },
+        fur = (A, x, y, r) => {
+          let g = A.createRadialGradient(x - r * 0.3, y - r * 0.4, r * 0.1, x, y, r * 1.1);
+          return (g.addColorStop(0, C.furL), g.addColorStop(1, C.fur), g);
+        },
+        koko = new pt();
+      (koko.position.set(-1.5, 0.42, 0.34), koko.scale.setScalar(1.18), Z.add(koko));
+      let hop = new pt();
+      koko.add(hop);
+      // badan + kaki
+      let body = se({
+        w: 1.05,
+        h: 0.78,
+        res: 2.4,
+        thick: 0.05,
+        edge: C.furD,
+        draw(A, W, H) {
+          (oval(A, W * 0.3, H * 0.88, W * 0.17, H * 0.1, C.cream, C.furD),
+            oval(A, W * 0.7, H * 0.88, W * 0.17, H * 0.1, C.cream, C.furD),
+            oval(A, W / 2, H * 0.52, W * 0.4, H * 0.42, fur(A, W / 2, H * 0.52, W * 0.4), C.furD),
+            oval(A, W / 2, H * 0.58, W * 0.24, H * 0.27, C.cream),
+            oval(A, W * 0.14, H * 0.5, W * 0.1, H * 0.16, fur(A, W * 0.14, H * 0.5, W * 0.1), C.furD));
+          for (let s of [0.25, 0.75])
+            for (let k = -1; k <= 1; k++) oval(A, W * s + k * W * 0.04, H * 0.92, W * 0.02, H * 0.025, C.pink);
+        },
+      });
+      hop.add(body);
+      // kepala (dengan telinga belakang supaya siluet penuh)
+      let headG = new pt();
+      (headG.position.set(0, 0.62, 0.05), hop.add(headG));
+      let head = se({
+        w: 1.2,
+        h: 0.98,
+        res: 2.4,
+        thick: 0.05,
+        edge: C.furD,
+        draw(A, W, H) {
+          let cx = W / 2;
+          (oval(A, cx, H * 0.5, W * 0.43, H * 0.41, fur(A, cx, H * 0.5, W * 0.43), C.furD),
+            // jambul
+            (A.fillStyle = C.furD));
+          for (let k = -1; k <= 1; k++)
+            (A.beginPath(),
+              A.ellipse(cx + k * W * 0.06, H * 0.11, W * 0.045, H * 0.07, k * 0.5, 0, Math.PI * 2),
+              A.fill());
+          (oval(A, cx, H * 0.66, W * 0.19, H * 0.15, C.cream),
+            // mata besar berkilau
+            oval(A, cx - W * 0.17, H * 0.47, W * 0.075, H * 0.095, C.ink),
+            oval(A, cx + W * 0.17, H * 0.47, W * 0.075, H * 0.095, C.ink),
+            oval(A, cx - W * 0.145, H * 0.43, W * 0.026, H * 0.032, "#fff"),
+            oval(A, cx + W * 0.195, H * 0.43, W * 0.026, H * 0.032, "#fff"),
+            oval(A, cx - W * 0.19, H * 0.52, W * 0.012, H * 0.015, "#fff"),
+            oval(A, cx + W * 0.15, H * 0.52, W * 0.012, H * 0.015, "#fff"),
+            // pipi merona
+            oval(A, cx - W * 0.29, H * 0.63, W * 0.07, H * 0.05, "rgba(242,120,130,.55)"),
+            oval(A, cx + W * 0.29, H * 0.63, W * 0.07, H * 0.05, "rgba(242,120,130,.55)"));
+          // hidung hati kecil + senyum lebar
+          (A.fillStyle = "#e0707c"),
+            A.beginPath(),
+            A.moveTo(cx, H * 0.645),
+            A.bezierCurveTo(cx - W * 0.05, H * 0.6, cx - W * 0.04, H * 0.565, cx, H * 0.585),
+            A.bezierCurveTo(cx + W * 0.04, H * 0.565, cx + W * 0.05, H * 0.6, cx, H * 0.645),
+            A.fill();
+          ((A.strokeStyle = C.ink),
+            (A.lineWidth = 3),
+            (A.lineCap = "round"),
+            A.beginPath(),
+            A.moveTo(cx - W * 0.09, H * 0.69),
+            A.quadraticCurveTo(cx, H * 0.78, cx + W * 0.09, H * 0.69),
+            A.stroke(),
+            (A.fillStyle = "#b8404c"),
+            A.beginPath(),
+            A.moveTo(cx - W * 0.05, H * 0.715),
+            A.quadraticCurveTo(cx, H * 0.77, cx + W * 0.05, H * 0.715),
+            A.fill());
+        },
+      });
+      headG.add(head);
+      // telinga turun (bergoyang)
+      let ears = [-1, 1].map((s) => {
+        let g = new pt();
+        g.position.set(s * 0.4, 0.78, 0.06);
+        headG.add(g);
+        let ear = se({
+          w: 0.34,
+          h: 0.78,
+          res: 3,
+          thick: 0.04,
+          edge: C.furD,
+          anchor: "top",
+          draw(A, W, H) {
+            (A.save(),
+              A.translate(W / 2, 0),
+              A.rotate(s * -0.12),
+              A.beginPath(),
+              A.moveTo(-W * 0.18, 0),
+              A.bezierCurveTo(-W * 0.55, H * 0.35, -W * 0.45, H * 0.95, 0, H * 0.97),
+              A.bezierCurveTo(W * 0.45, H * 0.95, W * 0.5, H * 0.35, W * 0.18, 0),
+              A.closePath(),
+              (A.fillStyle = fur(A, 0, H * 0.4, H * 0.6)),
+              A.fill(),
+              (A.strokeStyle = C.furD),
+              (A.lineWidth = 3),
+              A.stroke(),
+              A.beginPath(),
+              A.ellipse(0, H * 0.6, W * 0.2, H * 0.3, 0, 0, Math.PI * 2),
+              (A.fillStyle = C.pink),
+              A.fill(),
+              A.restore());
+          },
+        });
+        return (g.add(ear), g);
+      });
+      // syal merah bergaris
+      let scarf = se({
+        w: 0.9,
+        h: 0.36,
+        res: 3,
+        thick: 0.03,
+        edge: "#8a1626",
+        draw(A, W, H) {
+          (A.save(),
+            A.beginPath(),
+            A.ellipse(W / 2, H * 0.3, W * 0.42, H * 0.22, 0, 0, Math.PI * 2),
+            A.moveTo(W * 0.64, H * 0.3),
+            A.lineTo(W * 0.82, H * 0.98),
+            A.lineTo(W * 0.62, H * 0.98),
+            A.lineTo(W * 0.52, H * 0.35),
+            (A.fillStyle = C.scarf),
+            A.fill(),
+            A.clip(),
+            (A.fillStyle = "#f6ead0"));
+          for (let k = 0; k < 7; k++) A.fillRect(k * W * 0.16, 0, W * 0.05, H);
+          A.restore();
+        },
+        foil(A, W, H) {
+          (at.star(A, W * 0.36, H * 0.3, H * 0.13), A.fill());
+        },
+      });
+      (scarf.position.set(0, 0.56, 0.09), hop.add(scarf));
+      // lengan kanan terangkat + sparkler (melambai)
+      let arm = new pt();
+      (arm.position.set(0.36, 0.5, 0.1), hop.add(arm));
+      let stick = se({
+        w: 0.07,
+        h: 1.05,
+        res: 5,
+        thick: 0.02,
+        edge: "#9a9a9a",
+        draw(A, W, H) {
+          ((A.fillStyle = "#8d8d93"), A.fillRect(W * 0.3, 0, W * 0.4, H), (A.fillStyle = "#3a3a3a"), A.fillRect(W * 0.15, 0, W * 0.7, H * 0.5));
+        },
+      });
+      (stick.position.set(0.02, 0.32, -0.01), arm.add(stick));
+      let spark = se({
+        w: 0.62,
+        h: 0.62,
+        res: 4,
+        thick: 0.02,
+        face: 0,
+        mat: ci(16772822, 5),
+        edge: ci(16761950, 5),
+        cast: !1,
+        draw(A, W, H) {
+          nySpark(A, W / 2, H / 2, W * 0.46);
+        },
+      });
+      (spark.position.set(0.02, 1.1, 0.01), arm.add(spark), t.flames.push(spark));
+      let paw = se({
+        w: 0.26,
+        h: 0.5,
+        res: 3,
+        thick: 0.04,
+        edge: C.furD,
+        draw(A, W, H) {
+          (A.beginPath(),
+            A.roundRect ? A.roundRect(W * 0.12, H * 0.05, W * 0.76, H * 0.9, W * 0.38) : A.rect(W * 0.12, H * 0.05, W * 0.76, H * 0.9),
+            (A.fillStyle = fur(A, W / 2, H / 2, H * 0.5)),
+            A.fill(),
+            (A.strokeStyle = C.furD),
+            (A.lineWidth = 3),
+            A.stroke(),
+            oval(A, W / 2, H * 0.2, W * 0.3, H * 0.13, C.cream));
+        },
+      });
+      (paw.position.set(0, 0, 0.02), arm.add(paw));
+      // animasi: melompat, melambai, telinga bergoyang
+      t.nyAnim.push((T, Qk, open) => {
+        let k = Qk ?? 1,
+          j = Math.abs(Math.sin(T * 3.1)) * k;
+        ((hop.position.y = j * 0.12),
+          hop.scale.set(1 + (1 - j) * 0.03 * k, 1 - (1 - j) * 0.04 * k, 1),
+          (headG.rotation.z = Math.sin(T * 1.55) * 0.07 * k),
+          (arm.rotation.z = -0.25 + Math.sin(T * 4.2) * 0.32 * k),
+          (ears[0].rotation.z = -0.08 + Math.sin(T * 3.1 + 0.7) * 0.16 * k),
+          (ears[1].rotation.z = 0.08 - Math.sin(T * 3.1 + 0.4) * 0.16 * k));
       });
     }
     let et = i.layer(1.98, {
@@ -47138,7 +47342,8 @@ vec3 pBump(vec3 surf_pos, vec3 surf_norm, vec2 dHdxy, float fd){
                 Math.sin(A * (0.6 + be * 0.17) + be * 2) * 0.12 * Q));
           }));
         let Re = W.t - J;
-        (t.flames.forEach((z, be) => {
+        (t.nyAnim.forEach((f) => f(A, Q, q)),
+        t.flames.forEach((z, be) => {
           let We =
               Re > 1.4 + be * 0.28
                 ? Math.min(1, (Re - 1.4 - be * 0.28) * 4)
